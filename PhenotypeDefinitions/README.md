@@ -1,12 +1,12 @@
 # Phenotype Definitions
 
-ATLAS cohort definition JSON files for the **disease phenotype**: newly diagnosed pancreatic cancer.
+ATLAS (Circe) cohort definition JSON files for the **disease phenotype**: newly diagnosed pancreatic cancer. To import one: ATLAS → Cohort Definitions → New → Export → JSON → paste → Reload → Save.
 
 | File | Role | Definition |
 |---|---|---|
 | `T01_new_pancreatic_cancer.json` | **Target phenotype (primary)** | First-ever pancreatic cancer diagnosis between 2014-01-01 and 2025-09-01; age ≥ 18; no other malignancy in [−1095, −31] d; no antineoplastic drug (ATC L01, excl. methotrexate) in [−180, −1] d; no minimum prior observation. Exit: end of observation. |
 
-## Generation counts (as of 2026-12-08)
+## Generation counts (course OMOP CDM, 2026-12-08)
 
 | Cohort | People | Records |
 |---|---:|---:|

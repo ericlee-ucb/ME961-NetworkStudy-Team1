@@ -21,7 +21,6 @@ output:
     includes:
       before_body: title.tex
 header-includes:
-- \usepackage[numbers,sort&compress]{natbib}
 - \usepackage{booktabs}
 - \usepackage{longtable}
 - \usepackage{array}
@@ -49,15 +48,16 @@ longtable: yes
 mainfont: Arial
 bibliography: Protocol.bib
 params:
-  date: '08-Dec-2026'
-  version: 0.1.0
+  date: '18-Dec-2026'
+  version: 0.2.0
 subtitle: 'Version: `r params$version`'
 link-citations: yes
-csl: bmj.csl
+csl: apa.csl
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning=FALSE)
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+options(readr.show_col_types = FALSE)
 options(kableExtra.latex.load_packages = FALSE)
 library(kableExtra)
 library(dplyr)
@@ -89,16 +89,13 @@ abbreviations <- readr::read_delim(col_names = FALSE, delim = ";", trim_ws = TRU
   FOLFIRINOX; Fluorouracil, leucovorin, irinotecan, oxaliplatin
   FOLFOX; Fluorouracil, leucovorin, oxaliplatin
   Gem/nab-P; Gemcitabine plus nab-paclitaxel
-  LoT; Line of therapy
   nal-IRI; Nanoliposomal (liposomal) irinotecan
   NALIRIFOX; Liposomal irinotecan, fluorouracil, leucovorin, oxaliplatin
   NMSC; Non-melanoma skin cancer
   OHDSI; Observational Health Data Sciences and Informatics
   OMOP; Observational Medical Outcomes Partnership
   PDAC; Pancreatic ductal adenocarcinoma
-  RT; Radiation therapy
   SBRT; Stereotactic body radiation therapy
-  TAR; Time at risk
 ")
 
 tab <- kable(abbreviations, col.names = NULL, linesep = "", booktabs = TRUE)
@@ -120,14 +117,16 @@ if (knitr::is_latex_output()) {
 ```{r parties, echo=FALSE}
 parties <- readr::read_delim(col_names = TRUE, delim = ";", trim_ws = TRUE, file = "
   Investigator; Institution/Affiliation
-  Eric Lee *; MS Applied Health Sciences Informatics, Johns Hopkins University School of Medicine, Baltimore, MD, USA
-  ME961 Network Study Team 1; Johns Hopkins University School of Medicine, Baltimore, MD, USA
+  Eric Lee *; Johns Hopkins University School of Medicine, Baltimore, MD, USA
+  Elena Tsai; Johns Hopkins University School of Medicine, Baltimore, MD, USA
+  Jiajun Wu; Johns Hopkins University School of Medicine, Baltimore, MD, USA
+  Zoli Grace Smith; Johns Hopkins University School of Medicine, Baltimore, MD, USA
 ")
 
 tab <- kable(parties, booktabs = TRUE, linesep = "") %>%
   column_spec(1, width = "10em") %>%
   column_spec(2, width = "35em") %>%
-  footnote(general = "* Principal Investigator", general_title = "")
+  footnote(general = "* Study lead (Principal Investigator)", general_title = "")
 
 if (knitr::is_latex_output()) {
   tab %>% kable_styling(latex_options = c("striped", "hold_position"),
@@ -169,6 +168,7 @@ This study is undertaken within Observational Health Data Sciences and Informati
 amendments <- readr::read_delim(col_names = TRUE, delim = ";", trim_ws = TRUE, file = "
   Number; Date; Section of study protocol; Amendment or update; Reason
   1; 08-Dec-2026; Study Population; Other-malignancy exclusion limited to [-3 y, -31 d], 365-d prior observation replaced by a 180-d antineoplastic washout, identification period end set to 2025-09-01; Instructor review: original criteria excluded eligible patients (cancer survivors, work-up codes, referred patients). Revised criteria follow the OHDSI metastatic bladder cancer characterization protocol.
+  2; 18-Dec-2026; Study Objectives, Rationale and Background, Limitations; Secondary objectives 2 and 4 narrowed to measures available from Cohort Pathways. Background expanded (locally advanced disease, gemcitabine plus cisplatin, adjuvant gemcitabine). Limitations added (histology, path-based counts, out-of-scope therapies).; Alignment of objectives with the analysis method.
 ")
 
 tab <- kable(amendments, booktabs = TRUE, linesep = "")
@@ -206,9 +206,10 @@ if (knitr::is_latex_output()) {
 
 Pancreatic ductal adenocarcinoma (PDAC) accounts for about 90% of pancreatic cancers and carries a 5-year survival in the low teens. Surgery is the only potentially curative treatment, but only about 15–20% of patients have resectable disease at diagnosis and about half present with metastases. Treatment is therefore organized by resectability:
 
-- **Resectable disease:** upfront surgery followed by adjuvant chemotherapy, either modified FOLFIRINOX [@Conroy2018-prodige24] or gemcitabine plus capecitabine [@Neoptolemos2017-espac4].
+- **Resectable disease:** upfront surgery followed by adjuvant chemotherapy, either modified FOLFIRINOX [@Conroy2018-prodige24] or gemcitabine plus capecitabine [@Neoptolemos2017-espac4] (or gemcitabine alone in less fit patients).
 - **Borderline resectable disease:** increasingly, neoadjuvant chemotherapy with or without radiation before surgery.
-- **Metastatic disease:** first-line FOLFIRINOX [@Conroy2011-folfirinox], gemcitabine plus nab-paclitaxel [@VonHoff2013-mpact] or, since 2024, NALIRIFOX [@Wainberg2023-napoli3]. Second-line therapy switches backbone, for example to liposomal irinotecan plus 5-FU [@WangGillam2016-napoli1].
+- **Locally advanced disease:** chemotherapy with or without radiation, with surgery if the tumor responds.
+- **Metastatic disease:** first-line FOLFIRINOX [@Conroy2011-folfirinox], gemcitabine plus nab-paclitaxel [@VonHoff2013-mpact] or, since 2024, NALIRIFOX [@Wainberg2023-napoli3]; gemcitabine plus cisplatin for BRCA/PALB2 carriers. Second-line therapy switches backbone, for example to liposomal irinotecan plus 5-FU [@WangGillam2016-napoli1].
 
 Real-world evidence on these sequences is fragmented:
 
@@ -227,9 +228,9 @@ This study fills that gap: it describes chemotherapy, surgery and radiation toge
 **Secondary objectives:**
 
 1. Estimate the proportion of patients receiving no chemotherapy, pancreatectomy or radiation.
-2. Describe the time from diagnosis to first treatment, and from one regimen to the next.
+2. Describe the first treatment after diagnosis and the transitions from one regimen to the next.
 3. Among resected patients, describe neoadjuvant vs. upfront-surgery patterns and adjuvant chemotherapy receipt.
-4. Describe NALIRIFOX use since its 2024 approval, relative to FOLFIRINOX.
+4. Describe NALIRIFOX use (approved 2024) relative to FOLFIRINOX, as the number and share of patients receiving each.
 
 # Research Methods
 
@@ -252,7 +253,7 @@ The study runs on the course OMOP CDM instance (claims/EHR data extending to abo
 | Entry event | First-ever condition occurrence of pancreatic cancer: *Malignant tumor of pancreas* (4180793) + descendants, excluding secondary malignant neoplasms (432851) |
 | Identification period | Diagnosis between 2014-01-01 and 2025-09-01 (≥ 6 months potential follow-up) |
 | Age | ≥ 18 years at index |
-| Other malignancy | None in [−1095, −31] days before index (*Malignant neoplastic disease* 443392 + descendants, excluding pancreas, secondary and non-melanoma skin cancer) |
+| Other malignancy | None in [−1095, −31] days before index (*Malignant neoplastic disease* 443392 + descendants, excluding pancreas, secondary, and basal or squamous cell skin carcinoma) |
 | Prior treatment washout | No antineoplastic drug (ATC L01, 21601387; excluding methotrexate) in [−180, −1] days before index |
 | Prior observation | No minimum |
 | Index date | Diagnosis date |
@@ -277,22 +278,22 @@ Not applicable (descriptive study). Treatments are modelled as **event cohorts**
 |---|---|---|
 | R01 | FOLFIRINOX | Oxaliplatin + conventional irinotecan + 5-FU (±7 d); no liposomal irinotecan |
 | R02 | NALIRIFOX | Oxaliplatin + liposomal irinotecan + 5-FU (±7 d) |
-| R03 | Gem/nab-P | Gemcitabine + paclitaxel (±7 d) |
-| R04 | Gem mono | Gemcitabine without paclitaxel, capecitabine, cisplatin, oxaliplatin or irinotecan (±21 d) |
+| R03 | Gem/nab-P | Gemcitabine + paclitaxel (±7 d); the paclitaxel concept includes nab-paclitaxel, as the two are not separated at ingredient level |
+| R04 | Gem mono | Gemcitabine without paclitaxel, capecitabine, cisplatin, oxaliplatin or irinotecan of either type (±21 d) |
 | R05 | Gem+Cape | Gemcitabine + capecitabine (±21 d); no paclitaxel |
 | R06 | FOLFOX | Oxaliplatin + 5-FU (±7 d); no irinotecan of either type |
 | R07 | nal-IRI+5FU | Liposomal irinotecan + 5-FU (±7 d); no oxaliplatin |
 | R08 | FOLFIRI | Conventional irinotecan + 5-FU (±7 d); no oxaliplatin or liposomal irinotecan |
 | R09 | Gem+Cis | Gemcitabine + cisplatin (±7 d); no paclitaxel |
-| E09 | Resection | Pancreatectomy (SNOMED, CPT4 48140–48155, ICD-9/10 procedure codes) |
-| E10 | Radiation | Radiotherapy procedures; fractions within 30 days merged into one course |
+| E09 | Resection | Pancreatectomy (SNOMED, CPT4 48140, 48145, 48146, 48150, 48152–48155, ICD-9/10 procedure codes); single-day event |
+| E10 | Radiation | Radiotherapy procedures (conventional radiation and SBRT); fractions within 30 days merged into one course |
 
-Regimen cohorts exit at the end of the anchor-drug era (exposures ≤ 30 days apart collapsed). Regimens are inferred from co-administration because OMOP stores single drug exposures.
+Excluded drugs are checked within ±14 days of the anchor drug (±21 days for R04). Regimen cohorts exit at the end of the anchor-drug era (exposures ≤ 30 days apart collapsed). Regimens are inferred from co-administration because OMOP stores single drug exposures.
 
 ## Outcomes {#outcomes}
 
 - **Treatment pathways:** ordered sequences of event cohorts from diagnosis to end of observation (up to 5 steps).
-- **Line of therapy:** the order of distinct regimens (first regimen = 1L, next distinct regimen = 2L). In S01, chemotherapy before the resection step is neoadjuvant and chemotherapy immediately after is adjuvant.
+- **Line of therapy:** the order of distinct regimens (first regimen = 1L, next distinct regimen = 2L). In S01, chemotherapy before the resection step is neoadjuvant and chemotherapy immediately after is adjuvant, so line numbering applies to S02 and, in S01, to regimens after the adjuvant step.
 - **Treatment receipt:** proportion of each stratum receiving each event at any position.
 - **First treatment:** distribution of the first pathway step.
 - **Perioperative pattern (S01):** upfront surgery ± adjuvant chemotherapy vs. neoadjuvant chemotherapy → surgery ± adjuvant chemotherapy.
@@ -328,10 +329,13 @@ This descriptive study uses all eligible patients in the data source. No formal 
 
 - **Post-index strata.** Resection strata use post-index information, so S01 and S02 must not be compared on outcomes.
 - **Inferred regimens.** Regimens are inferred from co-administered drugs. Dropped drugs (for example, nab-paclitaxel stopped for neuropathy) can produce combined steps.
+- **Histology.** The pancreatic cancer concept set is not restricted to PDAC and may include other histologies such as pancreatic neuroendocrine tumors. These are a small share of pancreatic cancers, but their treatments (for example, everolimus or capecitabine plus temozolomide) are not event cohorts, so they add to the untreated share.
 - **Proxy for stage.** Stage is not captured in most OMOP sources, so resection status stands in for disease extent.
 - **Incomplete capture.** Death data are often incomplete, which inflates the untreated share and truncates pathways. Radiation and oral drugs may be under-captured where billing or pharmacy data are missing.
 - **Prevalent cases.** Without a minimum prior observation, some prevalent cases may enter as new diagnoses. The antineoplastic washout mitigates this.
 - **Recent regimens.** NALIRIFOX use is expected to be small (approved 2024).
+- **Path-based counts.** Counts read from the path table miss suppressed paths (fewer than 5 patients), events beyond step 5 and collapsed repeats, so treatment receipt is taken as the share of each stratum with ≥ 1 record of each event cohort.
+- **Out-of-scope therapies.** Biomarker-driven targeted and maintenance therapies (for example, olaparib or pembrolizumab) are not event cohorts, so these periods appear as gaps in the pathway.
 - **Generalizability.** Results from a single course data source may not generalize.
 
 # Protection of Human Subjects
@@ -361,7 +365,7 @@ Results will be presented as a course project deliverable. Any publication will 
 # Target Cohort Definitions
 
 ```{r appendix-target, echo=FALSE, results="asis", warning=FALSE, message=FALSE}
-source("https://raw.githubusercontent.com/ohdsi-studies/LegendT2dm/master/R/PrettyOutput.R")
+source("PrettyOutput.R")  # local, patched copy of LegendT2dm R/PrettyOutput.R
 
 printCohortDefinitionFromNameAndJson(name = "T01 New pancreatic cancer",
                                      json = SqlRender::readSql("../PhenotypeDefinitions/T01_new_pancreatic_cancer.json"),
@@ -381,9 +385,12 @@ events <- c(R01 = "R01_FOLFIRINOX", R02 = "R02_NALIRIFOX", R03 = "R03_gem_nabpac
             R04 = "R04_gem_monotherapy", R05 = "R05_gem_capecitabine", R06 = "R06_FOLFOX",
             R07 = "R07_nalIRI_5FU", R08 = "R08_FOLFIRI", R09 = "R09_gem_cisplatin",
             E09 = "E09_pancreatectomy", E10 = "E10_radiation")
-for (f in events) {
-  printCohortDefinitionFromNameAndJson(name = f,
-                                       json = SqlRender::readSql(file.path("../CohortDefinitions", paste0(f, ".json"))),
+labels <- c(R01 = "FOLFIRINOX", R02 = "NALIRIFOX", R03 = "Gem/nab-P", R04 = "Gem mono",
+            R05 = "Gem+Cape", R06 = "FOLFOX", R07 = "nal-IRI+5FU", R08 = "FOLFIRI",
+            R09 = "Gem+Cis", E09 = "Resection", E10 = "Radiation")
+for (id in names(events)) {
+  printCohortDefinitionFromNameAndJson(name = paste(id, labels[[id]]),
+                                       json = SqlRender::readSql(file.path("../CohortDefinitions", paste0(events[[id]], ".json"))),
                                        withConcepts = TRUE)
 }
 ```

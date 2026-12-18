@@ -1,4 +1,4 @@
-# PDAC Treatment Pathways: Cohort Pathways Analysis
+# Pancreatic Cancer Treatment Pathways: Cohort Pathways Analysis
 
 ---
 
@@ -21,7 +21,7 @@ This analysis answers the study's research question. For adults newly diagnosed 
 | **S01** Ever resected | T01 + ≥ 1 pancreatectomy on or after diagnosis | 2,093 |
 | **S02** Never resected | T01 + 0 pancreatectomies on or after diagnosis | 5,893 |
 
-T01 (New pancreatic cancer, 7,986 people) is **not** an input to the pathway analysis. It is used for Table 1 and to check that S01 + S02 = T01.
+T01 (New pancreatic cancer, 7,986 people) is **not** an input to the pathway analysis. Baseline characteristics (Table 1) are described for T01, S01 and S02 with ATLAS Characterization; T01 is also used to check that S01 + S02 = T01.
 
 ### 2.2 Event cohorts
 
@@ -29,15 +29,17 @@ T01 (New pancreatic cancer, 7,986 people) is **not** an input to the pathway ana
 |---|---|---|---|
 | R01 | FOLFIRINOX | Regimen | Oxaliplatin + conventional irinotecan + 5-FU ±7 d; no nal-IRI |
 | R02 | NALIRIFOX | Regimen | Oxaliplatin + nal-IRI + 5-FU ±7 d |
-| R03 | Gem/nab-P | Regimen | Gemcitabine + paclitaxel ±7 d |
-| R04 | Gem mono | Regimen | Gemcitabine without any companion drug ±21 d |
+| R03 | Gem/nab-P | Regimen | Gemcitabine + paclitaxel ±7 d (paclitaxel concept includes nab-paclitaxel) |
+| R04 | Gem mono | Regimen | Gemcitabine without paclitaxel, capecitabine, cisplatin, oxaliplatin or irinotecan (either type) ±21 d |
 | R05 | Gem+Cape | Regimen | Gemcitabine + capecitabine ±21 d; no paclitaxel |
-| R06 | FOLFOX | Regimen | Oxaliplatin + 5-FU ±7 d; no irinotecan |
+| R06 | FOLFOX | Regimen | Oxaliplatin + 5-FU ±7 d; no irinotecan of either type |
 | R07 | nal-IRI+5FU | Regimen | nal-IRI + 5-FU ±7 d; no oxaliplatin |
 | R08 | FOLFIRI | Regimen | Conventional irinotecan + 5-FU ±7 d; no oxaliplatin or nal-IRI |
 | R09 | Gem+Cis | Regimen | Gemcitabine + cisplatin ±7 d; no paclitaxel |
 | E09 | Resection | Procedure | Pancreatectomy (point event, index + 1 d) |
 | E10 | Radiation | Procedure | Radiation course (fractions merged with a 30-day era pad) |
+
+Excluded drugs are checked within ±14 days of the anchor drug (±21 days for R04). Regimen cohorts exit at the end of the anchor-drug era (exposures ≤ 30 days apart collapsed).
 
 **Rename event cohorts to the short labels** above, either in the cohort definitions or inside the pathway analysis. The sunburst legend and path table use the names exactly.
 
@@ -65,7 +67,7 @@ For each patient in the target cohort, ATLAS:
 5. **Truncates** at the max path length (5 steps).
 6. **Counts** identical paths across patients; counts below the minimum cell count are hidden.
 
-**Line of therapy:** there is no line-of-therapy field in OMOP. The order of distinct regimens in the path defines it: first regimen = 1L, next different regimen = 2L. In S01, chemotherapy **before** the Resection step is neoadjuvant and chemotherapy right **after** it is adjuvant.
+**Line of therapy:** there is no line-of-therapy field in OMOP. The order of distinct regimens in the path defines it: first regimen = 1L, next different regimen = 2L. In S01, chemotherapy **before** the Resection step is neoadjuvant and chemotherapy right **after** it is adjuvant, so line numbering applies to S02 and, in S01, to regimens after the adjuvant step.
 
 ---
 
@@ -82,7 +84,7 @@ These are **illustrations of expected pathways**, not results. The pathways that
 | A5 | S02 | FOLFIRINOX → Radiation | Locally advanced, induction chemo then consolidation |
 | B1 | S01 | Resection → Gem+Cape | Upfront surgery, adjuvant chemo |
 | B2 | S01 | FOLFIRINOX → Resection → Gem+Cape | Neoadjuvant, surgery, adjuvant |
-| B3 | S01 | Resection → Gem+Cape → Gem/nab-P → nal-IRI+5FU | Resected, then recurrence (1L, 2L) |
+| B3 | S01 | Resection → Gem+Cape → Gem/nab-P → nal-IRI+5FU | Resected, then late recurrence (1L, 2L) |
 
 ### 4.1 Never resected (S02)
 
@@ -112,12 +114,14 @@ These are **illustrations of expected pathways**, not results. The pathways that
 #### B3: Resection → Gem + capecitabine → Gem/nab-P → nal-IRI + 5-FU
 ![Pathway B3](figures/figB3_recurrence.png)
 
+Recurrence usually prompts a switch of backbone (gemcitabine-based ↔ 5-FU-based). This path shows the exception: a late recurrence after adjuvant gemcitabine may be re-treated with a gemcitabine-based regimen.
+
 ---
 
 ## 5. Running the analysis in ATLAS
 
 1. **Generate all 14 cohorts** (T01 in `PhenotypeDefinitions/`, the rest in `CohortDefinitions/`) on the data source (Pathways reads cohorts that are already generated).
-2. **Pathways → New Pathway Analysis.** Name: *PDAC treatment pathways: resected vs never-resected*.
+2. **Pathways → New Pathway Analysis.** Name: *Pancreatic cancer treatment pathways: resected vs never-resected*.
 3. **Target cohorts → Import:** S01, S02.
 4. **Event cohorts → Import:** R01–R09, E09, E10; rename them to the short labels (§2.2).
 5. **Settings:** combination window 14, minimum cell count 5, max path length 5, allow repeats off. **Save.**
@@ -130,6 +134,8 @@ These are **illustrations of expected pathways**, not results. The pathways that
 ## 6. Results templates
 
 ### 6.1 Treatment receipt by stratum
+
+Count receipt as patients in the stratum with ≥ 1 record of each event cohort, not by summing the path table: the path table misses suppressed paths (< 5 patients), events beyond step 5 and collapsed repeats.
 
 | Treatment (any position in path) | S01 Ever resected n (%) | S02 Never resected n (%) |
 |---|---:|---:|
@@ -144,7 +150,7 @@ These are **illustrations of expected pathways**, not results. The pathways that
 | FOLFIRI | | |
 | Gem+Cis | | |
 | Radiation | | |
-| Resection | 2,093 (100%) | n/a |
+| Resection | | n/a |
 | No treatment | | |
 
 ### 6.2 First treatment after diagnosis (inner ring)
@@ -188,33 +194,24 @@ These are **illustrations of expected pathways**, not results. The pathways that
 
 | What you see | How to read it |
 |---|---|
-| Large "no event" share in S02 | Untreated patients, care outside the database, or early death (death is often unrecorded in OMOP) |
+| Large "no event" share in S02 | Untreated patients, care outside the database, early death (death is often unrecorded in OMOP), or non-PDAC histologies (e.g., PNETs) whose treatments are not event cohorts |
 | "Gem/nab-P + Gem mono" combined step | Nab-paclitaxel dropped while gemcitabine continued (de-escalation), not two regimens |
 | "FOLFIRINOX + FOLFOX" combined step | Irinotecan dropped while oxaliplatin continued (de-escalation) |
 | "X + Radiation" combined step | Chemotherapy and radiation overlapping by ≥ 14 d (chemoradiation) |
+| "Radiation" alone | Often chemoradiation: single-agent capecitabine or 5-FU used as a radiation sensitizer is not an event cohort, so only the radiation step appears |
 | Resection as first step in S01 | Upfront surgery; the diagnosis is often coded at or just before surgery |
 | Chemo → Resection in S01 | Neoadjuvant therapy |
-| Gem mono dominant as first step in S02 | Check for missing paclitaxel / 5-FU records before treating as real practice |
-| NALIRIFOX absent | Expected at this site: < 5 patients database-wide (suppressed) |
+| Gem mono dominant as first step in S02 | Check for missing paclitaxel or capecitabine records before treating as real practice |
+| NALIRIFOX absent | Expected to be small (approved 2024); counts below the minimum cell count are suppressed |
 
 ---
 
-## 8. Sensitivity analyses
-
-Each is a **copy** of the main analysis (Utilities → Copy) with one change:
-
-| Analysis | Change | Purpose |
-|---|---|---|
-| SA1 | Combination window 30 d | Robustness of combined steps |
-| SA2 | Allow repeats on | Visualize treatment restarts |
-| SA3 | Max path length 10 | Longer treatment histories |
-
----
-
-## 9. Limitations
+## 8. Limitations
 
 - **Strata use post-index information.** Resection status is known only later, so the comparison is descriptive only; no outcome comparisons between S01 and S02.
 - **Regimens are inferred** from drugs given together; dose changes and dropped drugs can create combined steps.
 - **Incomplete death data** inflates the "no event" share and shortens observed paths.
 - **Radiation and oral drugs** (capecitabine) may be under-captured where billing or pharmacy data are missing.
 - **Single-site results** may not generalize; the network study pools sites with the same design.
+
+See the protocol (Strengths and Limitations) for the full list, including histology, the stage proxy, prevalent cases, recent regimens and out-of-scope therapies.

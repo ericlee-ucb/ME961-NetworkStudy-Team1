@@ -1,6 +1,6 @@
 # Cohort Definitions
 
-ATLAS cohort definition JSON files. The target phenotype (T01) is in [`../PhenotypeDefinitions`](../PhenotypeDefinitions).
+ATLAS (Circe) cohort definition JSON files used by the **Cohort Pathways** analysis. The target phenotype (T01) is in [`../PhenotypeDefinitions`](../PhenotypeDefinitions).
 
 ## Import order
 
@@ -39,7 +39,7 @@ Each is generated database-wide (all events). Cohort Pathways keeps only the eve
 
 | File | Pathway label | Definition | Exit |
 |---|---|---|---|
-| `E09_pancreatectomy.json` | Resection | SNOMED Pancreatectomy (4141456) + descendants; CPT4 48140–48155; ICD-10-PCS 0FBG0ZZ/0FBG4ZZ/0FTG0ZZ/0FTG4ZZ; ICD-9-Proc 52.51–52.53, 52.59, 52.6, 52.7 | index + 1 d |
+| `E09_pancreatectomy.json` | Resection | SNOMED Pancreatectomy (4141456) + descendants; CPT4 48140, 48145, 48146, 48150, 48152–48155; ICD-10-PCS 0FBG0ZZ/0FBG4ZZ/0FTG0ZZ/0FTG4ZZ; ICD-9-Proc 52.51–52.53, 52.59, 52.6, 52.7 | index + 1 d |
 | `E10_radiation.json` | Radiation | Radiotherapy (4029715) + descendants; CPT4 77385–77387, 77402, 77407, 77412, 77373, 77435, 77427 | index + 1 d; fractions merged with a 30-d era pad |
 
 ## Drug concept sets
